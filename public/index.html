@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Klip — Video &amp; Audio Downloader</title>
+  <meta name="description" content="Clean, ad-free, self-hosted video and audio downloader powered by yt-dlp and ffmpeg. Save videos, extract audio in MP3/WAV/FLAC/Opus, trim clips, and inspect local media.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b1917'/%3E%3Crect x='5' y='8' width='22' height='16' rx='3' fill='none' stroke='%23f8f7f4' stroke-width='2.4'/%3E%3Cpath d='M16 12v8m0 0-3.5-3.5M16 20l3.5-3.5' fill='none' stroke='%23de4516' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar" role="banner">
+      <a href="#download" class="brand" id="brand-link" aria-label="Klip Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <rect x="2.5" y="4.5" width="19" height="15" rx="3" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 8.5v7m0 0-3-3m3 3 3-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-name">klip</span>
+      </a>
+
+      <nav class="view-switch" aria-label="Primary sections">
+        <button type="button" class="switch-btn active" id="nav-download" data-view="download" aria-pressed="true">Download</button>
+        <button type="button" class="switch-btn" id="nav-local" data-view="local" aria-pressed="false">Local Tool</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="settings-open" aria-label="Open settings" title="Settings">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <!-- DOWNLOAD VIEW -->
+      <section id="view-download" class="view active" aria-labelledby="hero-heading">
+        <div class="hero">
+          <h1 id="hero-heading">Save video &amp; audio, cleanly.</h1>
+          <p class="hero-sub">Paste any public media link to inspect formats, pick your quality, and download without ads or trackers.</p>
+        </div>
+
+        <!-- Primary URL Input Dock -->
+        <form id="url-form" class="url-dock" autocomplete="off" novalidate>
+          <div class="url-input-wrap">
+            <label for="url-input" class="sr-only">Media URL</label>
+            <input
+              type="url"
+              id="url-input"
+              name="url"
+              placeholder="Paste a video, audio, or direct media URL..."
+              spellcheck="false"
+              inputmode="url"
+            >
+            <button type="button" id="paste-btn" class="inline-action" title="Paste from clipboard">Paste</button>
+            <button type="button" id="clear-btn" class="inline-clear hidden" aria-label="Clear URL" title="Clear">&times;</button>
+          </div>
+          <button type="submit" id="fetch-btn" class="btn-primary">
+            <span class="btn-label">Fetch</span>
+            <span class="btn-spinner hidden" aria-hidden="true"></span>
+            <svg class="btn-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14m-6-6 6 6-6 6"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Mode Controls & Quick Summary -->
+        <div class="controls-bar">
+          <div class="mode-group" role="radiogroup" aria-label="Download mode">
+            <button type="button" class="mode-btn active" id="mode-auto" data-mode="auto" role="radio" aria-checked="true">Auto</button>
+            <button type="button" class="mode-btn" id="mode-video" data-mode="video" role="radio" aria-checked="false">Video</button>
+            <button type="button" class="mode-btn" id="mode-audio" data-mode="audio" role="radio" aria-checked="false">Audio</button>
+            <button type="button" class="mode-btn" id="mode-mute" data-mode="mute" role="radio" aria-checked="false">Mute</button>
+          </div>
+
+          <button type="button" class="preset-readout" id="open-defaults-btn" title="Edit default format settings">
+            <span id="preset-label">1080p · MP4</span>
+          </button>
+        </div>
+
+        <!-- Inline Error / Notice -->
+        <div id="status-banner" class="banner hidden" role="alert" aria-live="polite"></div>
+
+        <!-- Direct URL Fallback Hint (only shown when server unavailable) -->
+        <div id="offline-notice" class="notice-bar hidden" role="status">
+          <span id="offline-notice-text">Backend server is unreachable. Direct media links (.mp4, .webm, .mp3, .wav) still open directly, or run <code>./start.sh</code> locally to enable yt-dlp extraction.</span>
+        </div>
+
+        <!-- Media Inspector Card (revealed after Fetch) -->
+        <article id="inspector" class="inspector hidden" aria-label="Media details and download options">
+          <div class="inspector-top">
+            <div class="thumb-wrap">
+              <img id="media-thumb" src="" alt="Media thumbnail" class="media-thumb">
+              <div id="thumb-fallback" class="thumb-fallback hidden" aria-hidden="true">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <rect x="2" y="4" width="20" height="16" rx="2"/>
+                  <polygon points="10,9 16,12 10,15" fill="currentColor" stroke="none"/>
+                </svg>
+              </div>
+              <span id="media-duration" class="thumb-duration mono hidden"></span>
+            </div>
+
+            <div class="media-meta">
+              <div class="meta-source-row">
+                <span id="media-extractor" class="source-tag">Web</span>
+                <span id="media-views" class="meta-dot-item mono hidden"></span>
+                <span id="media-date" class="meta-dot-item mono hidden"></span>
+              </div>
+              <h2 id="media-title" class="media-title">Untitled Media</h2>
+              <p id="media-uploader" class="media-uploader"></p>
+              <a id="media-source-link" href="#" target="_blank" rel="noopener noreferrer" class="media-link mono">Open source &nearr;</a>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <!-- Format Configuration -->
+          <div class="options-grid" id="video-options">
+            <div class="field">
+              <label for="opt-quality">Quality</label>
+              <select id="opt-quality">
+                <option value="best">Best available</option>
+                <option value="2160">2160p (4K)</option>
+                <option value="1440">1440p (2K)</option>
+                <option value="1080" selected>1080p (HD)</option>
+                <option value="720">720p</option>
+                <option value="480">480p</option>
+                <option value="360">360p</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-container">Container</label>
+              <select id="opt-container">
+                <option value="mp4" selected>MP4</option>
+                <option value="mkv">MKV</option>
+                <option value="webm">WebM</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-codec">Codec</label>
+              <select id="opt-codec">
+                <option value="auto" selected>Auto (Best)</option>
+                <option value="h264">H.264 (Universal)</option>
+                <option value="vp9">VP9</option>
+                <option value="av1">AV1</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="options-grid hidden" id="audio-options">
+            <div class="field">
+              <label for="opt-audio-format">Format</label>
+              <select id="opt-audio-format">
+                <option value="mp3" selected>MP3</option>
+                <option value="m4a">M4A (AAC)</option>
+                <option value="wav">WAV (Lossless)</option>
+                <option value="flac">FLAC (Lossless)</option>
+                <option value="opus">Opus</option>
+                <option value="ogg">OGG Vorbis</option>
+                <option value="best">Original Best</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="opt-audio-bitrate">Bitrate</label>
+              <select id="opt-audio-bitrate">
+                <option value="best" selected>Best / VBR</option>
+                <option value="320">320 kbps</option>
+                <option value="256">256 kbps</option>
+                <option value="192">192 kbps</option>
+                <option value="128">128 kbps</option>
+                <option value="96">96 kbps</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Selected exact stream override notice -->
+          <div id="exact-format-bar" class="exact-format-bar hidden">
+            <span>Exact format selected: <code id="exact-format-label"></code></span>
+            <button type="button" class="link-btn" id="clear-exact-format">Reset to auto</button>
+          </div>
+
+          <!-- Collapsible Advanced Options -->
+          <div class="drawer-toggles">
+            <button type="button" class="toggle-btn" id="toggle-advanced" aria-expanded="false" aria-controls="advanced-panel">
+              <span>Trim &amp; subtitles</span>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <button type="button" class="toggle-btn" id="toggle-formats" aria-expanded="false" aria-controls="formats-panel">
+              <span>All streams (<span id="format-count">0</span>)</span>
+              <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div id="advanced-panel" class="collapsible hidden">
+            <div class="options-grid options-grid-4">
+              <div class="field">
+                <label for="opt-trim-start">Start time</label>
+                <input type="text" id="opt-trim-start" placeholder="00:00" class="mono">
+              </div>
+              <div class="field">
+                <label for="opt-trim-end">End time</label>
+                <input type="text" id="opt-trim-end" placeholder="01:30" class="mono">
+              </div>
+              <div class="field">
+                <label for="opt-subtitle">Subtitles</label>
+                <select id="opt-subtitle">
+                  <option value="">None</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="opt-filename-style">Filename</label>
+                <select id="opt-filename-style">
+                  <option value="pretty" selected>Pretty</option>
+                  <option value="classic">Title [ID]</option>
+                  <option value="nerdy">Channel - Title [ID]</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="formats-panel" class="collapsible hidden">
+            <div class="table-wrap">
+              <table class="formats-table" aria-label="Available media streams">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Ext</th>
+                    <th>Resolution</th>
+                    <th>Codec</th>
+                    <th>Bitrate</th>
+                    <th>Size</th>
+                  </tr>
+                </thead>
+                <tbody id="formats-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Download Action Row -->
+          <div class="inspector-footer">
+            <div class="engine-note mono" id="engine-note">Ready</div>
+            <button type="button" id="download-btn" class="btn-download">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3v12m0 0-4-4m4 4 4-4"/>
+                <path d="M4 19h16"/>
+              </svg>
+              <span id="download-btn-label">Download</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- Active Download Progress -->
+        <section id="job-panel" class="job-panel hidden" aria-live="polite" aria-label="Download progress">
+          <div class="job-header">
+            <div class="job-title-wrap">
+              <strong id="job-stage">Preparing download...</strong>
+              <span id="job-filename" class="mono job-sub"></span>
+            </div>
+            <span id="job-pct" class="mono job-pct">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" id="job-progress-bar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-fill" id="job-progress-fill" style="width: 0%"></div>
+          </div>
+          <div class="job-footer">
+            <span class="mono job-stats" id="job-stats"></span>
+            <div class="job-actions">
+              <button type="button" class="link-btn" id="job-cancel-btn">Cancel</button>
+              <a class="btn-secondary hidden" id="job-save-link" download>Save file</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Supported note -->
+        <p class="supported-line">
+          Supports YouTube, Vimeo, SoundCloud, TikTok, Instagram, X, Reddit, Twitch clips, Bandcamp, and direct media URLs. Only download content you have permission to save.
+        </p>
+
+        <!-- Recent History Ledger -->
+        <section id="history-section" class="history-section hidden" aria-labelledby="history-heading">
+          <div class="section-head">
+            <h2 id="history-heading">Recent</h2>
+            <button type="button" class="link-btn" id="clear-history-btn">Clear</button>
+          </div>
+          <ul id="history-list" class="history-list"></ul>
+        </section>
+      </section>
+
+      <!-- LOCAL TOOL VIEW (100% browser-side) -->
+      <section id="view-local" class="view hidden" aria-labelledby="local-heading">
+        <div class="hero">
+          <h1 id="local-heading">Inspect local media.</h1>
+          <p class="hero-sub">Drop a video or audio file to preview metadata, render its audio waveform, or export PNG frame snapshots. Everything runs locally in your browser.</p>
+        </div>
+
+        <div id="local-dropzone" class="dropzone" tabindex="0" role="button" aria-label="Choose a local video or audio file">
+          <input type="file" id="local-file-input" accept="video/*,audio/*" class="sr-only">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <strong>Drop a media file here, or click to browse</strong>
+          <span class="mono dropzone-hint">MP4 · WebM · MOV · MP3 · WAV · M4A · OGG</span>
+        </div>
+
+        <div id="local-workspace" class="local-workspace hidden">
+          <div class="local-media-stage">
+            <video id="local-video" controls class="hidden"></video>
+            <audio id="local-audio" controls class="hidden"></audio>
+            <canvas id="waveform-canvas" class="waveform-canvas hidden" width="840" height="140"></canvas>
+          </div>
+
+          <div class="local-meta-grid">
+            <div class="meta-cell">
+              <span class="meta-label">File</span>
+              <span class="meta-value mono" id="local-name">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">Size</span>
+              <span class="meta-value mono" id="local-size">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">Duration</span>
+              <span class="meta-value mono" id="local-duration">—</span>
+            </div>
+            <div class="meta-cell">
+              <span class="meta-label">Dimensions</span>
+              <span class="meta-value mono" id="local-dims">—</span>
+            </div>
+          </div>
+
+          <div class="local-actions">
+            <button type="button" class="btn-download" id="snap-frame-btn">
+              <span>Export current frame (PNG)</span>
+            </button>
+            <button type="button" class="btn-secondary" id="local-reset-btn">Choose another file</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="mono" id="footer-engine">Checking engine…</span>
+      </div>
+      <div class="footer-right">
+        <span class="mono">No ads · No trackers</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal Drawer -->
+  <div id="settings-backdrop" class="backdrop hidden" aria-hidden="true">
+    <div class="drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <div class="drawer-head">
+        <h2 id="settings-title">Settings</h2>
+        <button type="button" class="icon-btn" id="settings-close" aria-label="Close settings">&times;</button>
+      </div>
+
+      <div class="drawer-body">
+        <div class="setting-group">
+          <span class="setting-label">Appearance</span>
+          <div class="seg-row" role="radiogroup" aria-label="Theme">
+            <button type="button" class="seg-btn" data-theme="system">System</button>
+            <button type="button" class="seg-btn" data-theme="light">Light</button>
+            <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="pref-quality">Default video quality</label>
+          <select id="pref-quality">
+            <option value="best">Best available</option>
+            <option value="2160">2160p (4K)</option>
+            <option value="1440">1440p (2K)</option>
+            <option value="1080">1080p (HD)</option>
+            <option value="720">720p</option>
+            <option value="480">480p</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="pref-container">Default container</label>
+          <select id="pref-container">
+            <option value="mp4">MP4</option>
+            <option value="mkv">MKV</option>
+            <option value="webm">WebM</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="pref-audio-format">Default audio format</label>
+          <select id="pref-audio-format">
+            <option value="mp3">MP3</option>
+            <option value="m4a">M4A</option>
+            <option value="wav">WAV</option>
+            <option value="flac">FLAC</option>
+            <option value="opus">Opus</option>
+            <option value="ogg">OGG</option>
+            <option value="best">Original Best</option>
+          </select>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="pref-filename">Filename style</label>
+          <select id="pref-filename">
+            <option value="pretty">Pretty (Title.ext)</option>
+            <option value="classic">Classic (Title [ID].ext)</option>
+            <option value="nerdy">Nerdy (Channel - Title [ID].ext)</option>
+          </select>
+        </div>
+
+        <hr class="divider">
+
+        <div class="setting-group">
+          <label class="setting-label" for="pref-api-base">Backend API URL</label>
+          <input type="url" id="pref-api-base" class="mono" placeholder="Same origin (leave empty)">
+          <p class="setting-help">Leave empty when using the built-in Python server. Point to your own self-hosted Klip backend URL if hosted separately.</p>
+        </div>
+
+        <div class="engine-card" id="engine-status-card">
+          <div class="engine-row">
+            <span class="status-dot" id="engine-dot"></span>
+            <strong id="engine-state-text">Checking server…</strong>
+          </div>
+          <div class="engine-details mono" id="engine-details"></div>
+        </div>
+      </div>
+
+      <div class="drawer-foot">
+        <button type="button" class="link-btn" id="recheck-engine-btn">Re-check server</button>
+        <button type="button" class="btn-primary" id="settings-save-btn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
